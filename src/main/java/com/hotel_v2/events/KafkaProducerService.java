@@ -11,7 +11,7 @@ public class KafkaProducerService {
     @Autowired
     private KafkaTemplate<String, String> kafkaTemplate;
 
-      public void sendUserRegistrationEvent(Long userId) {
+    public void sendUserRegistrationEvent(Long userId) {
         String event = String.format("{\"userId\": %d, \"timestamp\": \"%s\"}",
                 userId, LocalDateTime.now());
         kafkaTemplate.send("user-registration", event);

@@ -37,7 +37,6 @@ public class UserEntity implements UserDetails {
     @Column(nullable = false)
     private Role role;
 
-    // Конструкторы, геттеры и сеттеры
 
     @Override
     public Collection<? extends GrantedAuthority> getAuthorities() {

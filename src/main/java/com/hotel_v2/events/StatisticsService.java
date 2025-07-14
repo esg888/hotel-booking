@@ -1,8 +1,8 @@
 package com.hotel_v2.events;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
 import com.hotel_v2.entity.StatisticsDocument;
 import com.hotel_v2.repo.StatisticsRepository;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import org.apache.commons.csv.CSVFormat;
 import org.apache.commons.csv.CSVPrinter;
 import org.springframework.stereotype.Service;
@@ -13,7 +13,7 @@ import java.util.List;
 
 @Service
 public class StatisticsService {
-    private final StatisticsRepository statisticsRepository; // Fixed type
+    private final StatisticsRepository statisticsRepository;
     private final ObjectMapper objectMapper;
 
     public StatisticsService(StatisticsRepository statisticsRepository, ObjectMapper objectMapper) {

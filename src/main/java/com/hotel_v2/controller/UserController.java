@@ -22,21 +22,19 @@ public class UserController {
         return ResponseEntity.ok(userService.getUserById(id));
     }
 
-    // Получение пользователя по имени (доступно только администратору)
     @GetMapping("/username/{username}")
     @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<UserResponseDto> getUserByUsername(@PathVariable String username) {
         return ResponseEntity.ok(userService.getUserByUsername(username));
     }
 
-    // Обновление пользователя (доступно только администратору)
+
     @PutMapping("/{id}")
     @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<UserResponseDto> updateUser(@PathVariable Long id, @RequestBody UserRequestDto dto) {
         return ResponseEntity.ok(userService.updateUser(id, dto));
     }
 
-    // Удаление пользователя (доступно только администратору)
     @DeleteMapping("/{id}")
     @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<Void> deleteUser(@PathVariable Long id) {
@@ -44,7 +42,6 @@ public class UserController {
         return ResponseEntity.noContent().build();
     }
 
-    // Получение всех пользователей (доступно только администратору)
     @GetMapping
     @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<List<UserResponseDto>> getAllUsers() {

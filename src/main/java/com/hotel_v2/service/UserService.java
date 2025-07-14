@@ -17,12 +17,33 @@ import java.util.List;
 public class UserService {
 
     private final UserRepository userRepository;
-    private final PasswordEncoder passwordEncoder; // Lombok создаст конструктор
+    private final PasswordEncoder passwordEncoder;
     private final KafkaProducerService kafkaProducer;
     private final UserMapper userMapper;
 
+    public boolean adminExists() {
+        return userRepository.findByUsername("admin").isPresent();
+    }
 
-    //методы
+    public UserEntity createAdmin(UserRequestDto dto) {
+        if (userRepository.existsByUsername(dto.getUsername())) {
+            throw new RuntimeException("Admin user already exists");
+        }
+
+        UserEntity admin = userMapper.toEntity(dto);
+        admin.setPassword(passwordEncoder.encode(dto.getPassword()));
+        admin.setRole(UserEntity.Role.ADMIN);
+        UserEntity savedAdmin = userRepository.save(admin);
+        kafkaProducer.sendUserRegistrationEvent(savedAdmin.getId());
+        System.out.println("Admin created with encoded password: " + savedAdmin.getPassword());
+        return savedAdmin;
+    }
+
+    public UserResponseDto toResponseDto(UserEntity user) {
+        return userMapper.toResponseDto(user);
+    }
+
+    //методы н трогать
 
     public UserEntity registerUser(UserRequestDto dto) {
         if (userRepository.existsByUsernameOrEmail(dto.getUsername(), dto.getEmail())) {

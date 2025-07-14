@@ -14,13 +14,13 @@ import java.util.List;
 public interface UserMapper {
 
     @BeanMapping(ignoreByDefault = true)
-    @Mapping(target = "id", ignore = true) // Игнорируем id при создании
-    @Mapping(target = "password", ignore = true) // Пароль шифруется вручную
+    @Mapping(target = "id", ignore = true)
+    @Mapping(target = "password", ignore = true)
+    @Mapping(target = "role", ignore = true)
     UserEntity toEntity(UserRequestDto dto);
 
-    // Сущность в DTO
     @BeanMapping(ignoreByDefault = true)
-    @Mapping(target = "id", source = "id") // Явно маппим id
+    @Mapping(target = "id", source = "id")
     @Mapping(target = "username", source = "username")
     @Mapping(target = "email", source = "email")
     @Mapping(target = "role", source = "role")

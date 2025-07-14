@@ -1,14 +1,15 @@
 services:
   hotel-app:
-    build:
-      context: .
-      dockerfile: Dockerfile
+    build: .
     ports:
       - "8080:8080"
     depends_on:
-      - postgres
-      - mongodb
-      - kafka
+      postgres:
+        condition: service_healthy
+      mongodb:
+        condition: service_healthy
+      kafka:
+        condition: service_healthy
     environment:
       - SPRING_DATASOURCE_URL=jdbc:postgresql://postgres:5432/hotel_booking
       - SPRING_DATASOURCE_USERNAME=hotel_user
@@ -17,11 +18,9 @@ services:
       - SPRING_JPA_SHOW_SQL=true
       - SPRING_JPA_PROPERTIES_HIBERNATE_DIALECT=org.hibernate.dialect.PostgreSQLDialect
       - SPRING_JPA_PROPERTIES_HIBERNATE_FORMAT_SQL=true
-      - SPRING_DATA_MONGODB_URI=mongodb://mongodb:27017/hotel_stats
+      # Исправленный URI с аутентификацией
+      - SPRING_DATA_MONGODB_URI=mongodb://admin:admin_pass@mongodb:27017/hotel_stats?authSource=admin
       - SPRING_KAFKA_BOOTSTRAP_SERVERS=kafka:9092
-      - SPRING_SECURITY_USER_NAME=admin
-      - SPRING_SECURITY_USER_PASSWORD=admin_pass
-      - SPRING_SECURITY_USER_ROLES=ADMIN,USER
       - SPRING_DATA_WEB_PAGEABLE_DEFAULT_PAGE_SIZE=10
       - SPRING_DATA_WEB_PAGEABLE_MAX_PAGE_SIZE=100
       - LOGGING_LEVEL_ORG_SPRINGFRAMEWORK_WEB=INFO
@@ -43,6 +42,11 @@ services:
       - postgres_data:/var/lib/postgresql/data
     networks:
       - hotel-network
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U hotel_user -d hotel_booking"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
 
   mongodb:
     image: mongo:latest
@@ -51,10 +55,19 @@ services:
     environment:
       - MONGO_INITDB_ROOT_USERNAME=admin
       - MONGO_INITDB_ROOT_PASSWORD=admin_pass
+      - MONGO_INITDB_DATABASE=hotel_stats
     volumes:
       - mongodb_data:/data/db
     networks:
       - hotel-network
+    healthcheck:
+      # Исправленная команда healthcheck с аутентификацией
+      test: >
+        mongosh --quiet -u admin -p admin_pass --eval "db.adminCommand('ping')"
+      interval: 10s
+      timeout: 10s
+      retries: 10
+      start_period: 30s  # Даем больше времени на инициализацию
 
   kafka:
     image: bitnami/kafka:latest
@@ -73,6 +86,11 @@ services:
       - ALLOW_PLAINTEXT_LISTENER=yes
     networks:
       - hotel-network
+    healthcheck:
+      test: ["CMD", "kafka-topics.sh", "--bootstrap-server", "localhost:9092", "--list"]
+      interval: 10s
+      timeout: 10s
+      retries: 10
 
 volumes:
   postgres_data:
