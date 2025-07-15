@@ -27,16 +27,15 @@ public class SecurityConfig {
                 .csrf(csrf -> csrf.disable())
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers("/api/auth/register").permitAll()
-                        .requestMatchers("/api/debug/**").permitAll()
-                        .requestMatchers("/api/admin/**").permitAll()
+                        .requestMatchers("/api/admin/create-admin").permitAll()
+                        .requestMatchers("/api/admin/update-password/**").permitAll() // Разрешить обновление пароля
                         .anyRequest().authenticated()
                 )
-                .userDetailsService(userDetailsService) // Критически важная строка
+                .userDetailsService(userDetailsService)
                 .httpBasic(Customizer.withDefaults());
 
         return http.build();
     }
-
     @Bean
     public PasswordEncoder passwordEncoder() {
         return new BCryptPasswordEncoder();

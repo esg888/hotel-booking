@@ -6,6 +6,7 @@ import com.hotel_v2.entity.UserEntity;
 import com.hotel_v2.events.KafkaProducerService;
 import com.hotel_v2.mapper.UserMapper;
 import com.hotel_v2.repo.UserRepository;
+import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -25,18 +26,31 @@ public class UserService {
         return userRepository.findByUsername("admin").isPresent();
     }
 
+
     public UserEntity createAdmin(UserRequestDto dto) {
         if (userRepository.existsByUsername(dto.getUsername())) {
-            throw new RuntimeException("Admin user already exists");
+            throw new IllegalArgumentException("Username already exists");
+        }
+        if (userRepository.existsByEmail(dto.getEmail())) {
+            throw new IllegalArgumentException("Email already exists");
         }
 
         UserEntity admin = userMapper.toEntity(dto);
-        admin.setPassword(passwordEncoder.encode(dto.getPassword()));
+        admin.setPassword(passwordEncoder.encode(dto.getPassword())); // Кодирование здесь
         admin.setRole(UserEntity.Role.ADMIN);
+
         UserEntity savedAdmin = userRepository.save(admin);
-        kafkaProducer.sendUserRegistrationEvent(savedAdmin.getId());
         System.out.println("Admin created with encoded password: " + savedAdmin.getPassword());
         return savedAdmin;
+    }
+
+      public void updateAdminPassword(Long adminId, UserRequestDto dto) {
+        UserEntity admin = userRepository.findById(adminId)
+                .orElseThrow(() -> new EntityNotFoundException("Admin not found"));
+
+        admin.setPassword(passwordEncoder.encode(dto.getPassword())); // Кодирование нового пароля
+        userRepository.save(admin);
+        System.out.println("Admin password updated with encoded password: " + admin.getPassword());
     }
 
     public UserResponseDto toResponseDto(UserEntity user) {

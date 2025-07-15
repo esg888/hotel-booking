@@ -8,13 +8,10 @@ import org.springframework.security.core.userdetails.UserDetails;
 
 import java.util.Collection;
 import java.util.List;
-
 @Entity
 @Getter
 @Setter
-@Builder
 @NoArgsConstructor
-@AllArgsConstructor
 @Table(name = "users", uniqueConstraints = {
         @UniqueConstraint(columnNames = "username"),
         @UniqueConstraint(columnNames = "email")
@@ -37,20 +34,9 @@ public class UserEntity implements UserDetails {
     @Column(nullable = false)
     private Role role;
 
-
     @Override
     public Collection<? extends GrantedAuthority> getAuthorities() {
         return List.of(new SimpleGrantedAuthority("ROLE_" + role.name()));
-    }
-
-    @Override
-    public String getPassword() {
-        return this.password;
-    }
-
-    @Override
-    public String getUsername() {
-        return this.username;
     }
 
     @Override
@@ -75,5 +61,54 @@ public class UserEntity implements UserDetails {
 
     public enum Role {
         USER, ADMIN
+    }
+
+    // Безопасный builder для JPA
+    public static UserEntityBuilder builder() {
+        return new UserEntityBuilder();
+    }
+
+    @NoArgsConstructor
+    public static class UserEntityBuilder {
+        private Long id;
+        private String username;
+        private String password;
+        private String email;
+        private Role role;
+
+        public UserEntityBuilder id(Long id) {
+            this.id = id;
+            return this;
+        }
+
+        public UserEntityBuilder username(String username) {
+            this.username = username;
+            return this;
+        }
+
+        public UserEntityBuilder password(String password) {
+            this.password = password;
+            return this;
+        }
+
+        public UserEntityBuilder email(String email) {
+            this.email = email;
+            return this;
+        }
+
+        public UserEntityBuilder role(Role role) {
+            this.role = role;
+            return this;
+        }
+
+        public UserEntity build() {
+            UserEntity entity = new UserEntity();
+            entity.setId(id);
+            entity.setUsername(username);
+            entity.setPassword(password);
+            entity.setEmail(email);
+            entity.setRole(role);
+            return entity;
+        }
     }
 }
