@@ -35,7 +35,7 @@ public class UserService {
             throw new IllegalArgumentException("Email already exists");
         }
 
-        UserEntity admin = userMapper.toEntity(dto);
+        UserEntity admin = userMapper.RequestToEntity(dto);
         admin.setPassword(passwordEncoder.encode(dto.getPassword())); // Кодирование здесь
         admin.setRole(UserEntity.Role.ADMIN);
 
@@ -58,17 +58,44 @@ public class UserService {
     }
 
     //методы н трогать
-
     public UserEntity registerUser(UserRequestDto dto) {
-        if (userRepository.existsByUsernameOrEmail(dto.getUsername(), dto.getEmail())) {
-            throw new RuntimeException("Пользователь с таким именем или email уже существует");
+        // Явная проверка обязательных полей
+        if (dto.getUsername() == null || dto.getUsername().isBlank()) {
+            throw new IllegalArgumentException("Username is required");
         }
-        UserEntity entity = userMapper.toEntity(dto);
+        if (dto.getEmail() == null || dto.getEmail().isBlank()) {
+            throw new IllegalArgumentException("Email is required");
+        }
+        if (dto.getPassword() == null || dto.getPassword().isBlank()) {
+            throw new IllegalArgumentException("Password is required");
+        }
+
+        // Проверка уникальности
+        if (userRepository.existsByUsername(dto.getUsername())) {
+            throw new IllegalArgumentException("Username already exists");
+        }
+        if (userRepository.existsByEmail(dto.getEmail())) {
+            throw new IllegalArgumentException("Email already exists");
+        }
+
+        UserEntity entity = userMapper.RequestToEntity(dto);
+        System.out.println("After mapping - Username: " + entity.getUsername() + ", Email: " + entity.getEmail());
+
         entity.setPassword(passwordEncoder.encode(dto.getPassword()));
+
+        // Устанавливаем роль, если она передана, иначе по умолчанию USER
+        if (dto.getRole() != null) {
+            entity.setRole(dto.getRole());
+        } else {
+            entity.setRole(UserEntity.Role.USER);
+        }
+
+        System.out.println("Before save - Username: " + entity.getUsername() + ", Email: " + entity.getEmail());
         UserEntity savedUser = userRepository.save(entity);
         kafkaProducer.sendUserRegistrationEvent(savedUser.getId());
         return savedUser;
     }
+
     public UserResponseDto getUserByUsername(String username) {
         return userMapper.toResponseDto(
                 userRepository.findByUsername(username)
