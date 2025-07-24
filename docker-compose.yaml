@@ -15,23 +15,13 @@ services:
       - SPRING_DATASOURCE_USERNAME=hotel_user
       - SPRING_DATASOURCE_PASSWORD=hotel_pass
       - SPRING_JPA_HIBERNATE_DDL_AUTO=update
-      - SPRING_JPA_SHOW_SQL=true
-      - SPRING_JPA_PROPERTIES_HIBERNATE_DIALECT=org.hibernate.dialect.PostgreSQLDialect
-      - SPRING_JPA_PROPERTIES_HIBERNATE_FORMAT_SQL=true
-      # Исправленный URI с аутентификацией
       - SPRING_DATA_MONGODB_URI=mongodb://admin:admin_pass@mongodb:27017/hotel_stats?authSource=admin
       - SPRING_KAFKA_BOOTSTRAP_SERVERS=kafka:9092
-      - SPRING_DATA_WEB_PAGEABLE_DEFAULT_PAGE_SIZE=10
-      - SPRING_DATA_WEB_PAGEABLE_MAX_PAGE_SIZE=100
-      - LOGGING_LEVEL_ORG_SPRINGFRAMEWORK_WEB=INFO
-      - LOGGING_LEVEL_COM_HOTEL_V2=DEBUG
-      - SPRING_JACKSON_DATE_FORMAT=yyyy-MM-dd HH:mm:ss
-      - SPRING_JACKSON_TIME_ZONE=Europe/Moscow
     networks:
       - hotel-network
 
   postgres:
-    image: postgres:latest
+    image: postgres:15-alpine
     ports:
       - "5432:5432"
     environment:
@@ -49,28 +39,26 @@ services:
       retries: 10
 
   mongodb:
-    image: mongo:latest
+    image: mongo:6.0
     ports:
       - "27017:27017"
     environment:
       - MONGO_INITDB_ROOT_USERNAME=admin
       - MONGO_INITDB_ROOT_PASSWORD=admin_pass
-      - MONGO_INITDB_DATABASE=hotel_stats
     volumes:
       - mongodb_data:/data/db
     networks:
       - hotel-network
     healthcheck:
-      # Исправленная команда healthcheck с аутентификацией
       test: >
-        mongosh --quiet -u admin -p admin_pass --eval "db.adminCommand('ping')"
+        mongo --quiet -u admin -p admin_pass --eval "db.adminCommand('ping')"
       interval: 10s
       timeout: 10s
       retries: 10
-      start_period: 30s  # Даем больше времени на инициализацию
+      start_period: 30s
 
   kafka:
-    image: bitnami/kafka:latest
+    image: bitnami/kafka:3.6
     ports:
       - "9092:9092"
     environment:
@@ -82,15 +70,15 @@ services:
       - KAFKA_CFG_ADVERTISED_LISTENERS=PLAINTEXT://kafka:9092
       - KAFKA_CFG_LISTENER_SECURITY_PROTOCOL_MAP=CONTROLLER:PLAINTEXT,PLAINTEXT:PLAINTEXT
       - KAFKA_CFG_CONTROLLER_LISTENER_NAMES=CONTROLLER
-      - KAFKA_CFG_INTER_BROKER_LISTENER_NAME=PLAINTEXT
       - ALLOW_PLAINTEXT_LISTENER=yes
     networks:
       - hotel-network
     healthcheck:
-      test: ["CMD", "kafka-topics.sh", "--bootstrap-server", "localhost:9092", "--list"]
+      test: ["CMD", "kafka-topics.sh", "--bootstrap-server", "kafka:9092", "--list"]
       interval: 10s
       timeout: 10s
-      retries: 10
+      retries: 15
+      start_period: 40s
 
 volumes:
   postgres_data:

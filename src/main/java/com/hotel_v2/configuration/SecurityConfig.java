@@ -28,6 +28,8 @@ public class SecurityConfig {
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers("/api/auth/register").permitAll()
                         .requestMatchers("/api/admin/create-admin").permitAll()
+                        .requestMatchers("/api/hotels/**", "/api/rooms/**").hasRole("ADMIN")
+                        .requestMatchers("/api/bookings", "/api/statistics/download").hasRole("ADMIN")
                         .requestMatchers("/api/admin/update-password/**").permitAll() // Разрешить обновление пароля
                         .anyRequest().authenticated()
                 )
