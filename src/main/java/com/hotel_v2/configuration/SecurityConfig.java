@@ -40,7 +40,7 @@ public class SecurityConfig {
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
         http
                 .authorizeHttpRequests(auth -> auth
-                                .requestMatchers("/api/reg/**").permitAll()
+                                .requestMatchers("/api/reg").permitAll()
 //                        .requestMatchers("/api/hotels/**", "/api/rooms/**").hasRole("ADMIN")
 //                        .requestMatchers("/api/bookings", "/api/statistics/download").hasRole("ADMIN")
 //                        .requestMatchers("/api/admin/update-password/**").permitAll()
