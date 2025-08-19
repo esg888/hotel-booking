@@ -1,23 +1,22 @@
 package com.hotel_v2.entity;
 
 import jakarta.persistence.*;
-import lombok.Builder;
-import lombok.Getter;
-import lombok.Setter;
+import lombok.*;
 import org.hibernate.annotations.OnDelete;
 import org.hibernate.annotations.OnDeleteAction;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.util.ArrayList;
 import java.util.List;
 
+@Entity
+@Table(name = "rooms")
 @Getter
 @Setter
-@Entity
+@NoArgsConstructor
+@AllArgsConstructor
 @Builder
-@Table(name = "rooms", uniqueConstraints = {
-        @UniqueConstraint(columnNames = {"hotel_id", "room_number"}, name = "unique_hotel_room_number")
-})
 public class Room {
 
     @Id
@@ -48,4 +47,7 @@ public class Room {
     @OnDelete(action = OnDeleteAction.CASCADE) // Каскадное удаление через Hibernate
     @JoinColumn(name = "hotel_id", nullable = false)
     private Hotel hotel;
+
+    @OneToMany(mappedBy = "room", cascade = CascadeType.ALL, orphanRemoval = true)
+   private List<Booking> bookings = new ArrayList<>();
 }

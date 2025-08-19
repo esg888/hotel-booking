@@ -9,7 +9,7 @@ import com.hotel_v2.events.KafkaProducerService;
 import com.hotel_v2.mapper.BookingMapper;
 import com.hotel_v2.repo.BookingRepository;
 import com.hotel_v2.repo.RoomRepository;
-import com.hotel_v2.repo.UserRepository;
+import com.hotel_v2.repo.UserJPA;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
@@ -25,14 +25,14 @@ public class BookingService {
 
     private final BookingRepository bookingRepository;
     private final RoomRepository roomRepository;
-    private final UserRepository userRepository;
+    private final UserJPA userRepoJpa;
     private final KafkaProducerService kafkaProducer;
     private final BookingMapper bookingMapper; // Инжектируем маппер
 
     public BookingResponseDto bookRoom(BookingRequestDto dto) {
         Room room = roomRepository.findById(dto.getRoomId())
                 .orElseThrow(() -> new RuntimeException("Комната не найдена"));
-        UserEntity user = userRepository.findById(dto.getUserId())
+        UserEntity user = userRepoJpa.findById(dto.getUserId())
                 .orElseThrow(() -> new RuntimeException("Пользователь не найден"));
 
         // Проверка доступности

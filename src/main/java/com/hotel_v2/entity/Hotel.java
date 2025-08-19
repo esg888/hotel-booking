@@ -1,8 +1,12 @@
 package com.hotel_v2.entity;
 
 import jakarta.persistence.*;
+import lombok.Builder;
 import lombok.Getter;
 import lombok.Setter;
+
+import java.util.ArrayList;
+import java.util.List;
 
 
 @Getter
@@ -36,4 +40,7 @@ public class Hotel {
 
     @Column(name = "number_of_ratings", nullable = false)
     private Integer numberOfRatings;
+
+    @OneToMany(mappedBy = "hotel", cascade = CascadeType.ALL, orphanRemoval = true)
+      private List<Room> rooms = new ArrayList<>();
 }

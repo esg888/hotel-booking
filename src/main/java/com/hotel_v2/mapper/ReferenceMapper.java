@@ -3,7 +3,7 @@ package com.hotel_v2.mapper;
 import com.hotel_v2.entity.Room;
 import com.hotel_v2.entity.UserEntity;
 import com.hotel_v2.repo.RoomRepository;
-import com.hotel_v2.repo.UserRepository;
+import com.hotel_v2.repo.UserJPA;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
@@ -11,12 +11,12 @@ import org.springframework.stereotype.Component;
 public class ReferenceMapper {
 
     private final RoomRepository roomRepository;
-    private final UserRepository userRepository;
+    private final UserJPA userRepoJpa;
 
     @Autowired
-    public ReferenceMapper(RoomRepository roomRepository, UserRepository userRepository) {
+    public ReferenceMapper(RoomRepository roomRepository, UserJPA userRepoJpa) {
         this.roomRepository = roomRepository;
-        this.userRepository = userRepository;
+        this.userRepoJpa = userRepoJpa;
     }
 
 
@@ -26,7 +26,7 @@ public class ReferenceMapper {
     }
 
     public UserEntity mapUserIdToUserEntity(Long userId) {
-        return userRepository.findById(userId)
+        return userRepoJpa.findById(userId)
                 .orElseThrow(() -> new IllegalArgumentException("User not found with id: " + userId));
     }
 }

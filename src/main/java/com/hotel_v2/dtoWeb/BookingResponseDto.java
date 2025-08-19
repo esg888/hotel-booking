@@ -13,5 +13,5 @@ public class BookingResponseDto {
     private LocalDate checkIn;
     private LocalDate checkOut;
     private RoomResponseDto room;
-    private UserResponseDto user;
+    private UserResponse user;
 }

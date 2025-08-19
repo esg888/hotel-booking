@@ -2,7 +2,7 @@ package com.hotel_v2.mapper;
 
 import com.hotel_v2.dtoWeb.BookingResponseDto;
 import com.hotel_v2.dtoWeb.RoomResponseDto;
-import com.hotel_v2.dtoWeb.UserResponseDto;
+import com.hotel_v2.dtoWeb.UserResponse;
 import com.hotel_v2.entity.Booking;
 import com.hotel_v2.entity.Room;
 import com.hotel_v2.entity.UserEntity;
@@ -33,7 +33,7 @@ public abstract class BookingMapper {
     }
 
     @Named("mapUserDto")
-    protected UserResponseDto mapUserDto(UserEntity user) {
-        return userMapper.toResponseDto(user);
+    protected UserResponse mapUserDto(UserEntity user) {
+        return userMapper.userToResponse(user);
     }
 }

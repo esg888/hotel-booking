@@ -1,9 +1,13 @@
 package com.hotel_v2.controller;
 
-import com.hotel_v2.dtoWeb.UserRequestDto;
-import com.hotel_v2.dtoWeb.UserResponseDto;
+import com.hotel_v2.dtoWeb.UserRequest;
+import com.hotel_v2.dtoWeb.UserResponse;
+import com.hotel_v2.entity.UserEntity;
+import com.hotel_v2.mapper.UserMapper;
 import com.hotel_v2.service.UserService;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
@@ -14,37 +18,43 @@ import java.util.List;
 @RequestMapping("/api/users")
 @RequiredArgsConstructor
 public class UserController {
+    private final UserMapper userMapper;
     private final UserService userService;
 
-    @GetMapping("/{id}")
-    @PreAuthorize("hasRole('ADMIN')")
-    public ResponseEntity<UserResponseDto> getUserById(@PathVariable Long id) {
-        return ResponseEntity.ok(userService.getUserById(id));
-    }
 
-    @GetMapping("/username/{username}")
-    @PreAuthorize("hasRole('ADMIN')")
-    public ResponseEntity<UserResponseDto> getUserByUsername(@PathVariable String username) {
-        return ResponseEntity.ok(userService.getUserByUsername(username));
+
+//    @GetMapping
+//    @PreAuthorize("hasRole('ROLE_ADMIN')")
+//    public ResponseEntity<UserListResponse> findAll(@Valid PageFilter pageFilter){
+//        List<UserEntity> userEntities = userService.findAll(pageFilter);
+//        return ResponseEntity.ok(userMapper.userListResponseList(userEntities));
+//    }
+
+
+    @GetMapping("/{id}")
+  //  @CheckUserAccess
+   // @PreAuthorize("hasAnyRole('ROLE_USER', 'ROLE_MODERATOR', 'ROLE_ADMIN')")
+    public ResponseEntity <UserResponse> findById(@PathVariable Long id) {
+        return ResponseEntity.ok(userMapper.userToResponse(userService.findById(id)));
     }
 
 
     @PutMapping("/{id}")
-    @PreAuthorize("hasRole('ADMIN')")
-    public ResponseEntity<UserResponseDto> updateUser(@PathVariable Long id, @RequestBody UserRequestDto dto) {
-        return ResponseEntity.ok(userService.updateUser(id, dto));
+    // @CheckUserAccess
+   // @PreAuthorize("hasAnyRole('USER', 'MODERATOR', 'ADMIN')")
+    public ResponseEntity<UserResponse> update(@PathVariable("id") Long id,
+                                               @RequestBody UserRequest request) {
+        UserEntity existingUserEntity = userService.findById(id);
+        userMapper.updateUserFromRequest(request, existingUserEntity);
+        UserEntity updatedUserEntity = userService.update(existingUserEntity);
+        return ResponseEntity.ok(userMapper.userToResponse(updatedUserEntity));
     }
 
     @DeleteMapping("/{id}")
-    @PreAuthorize("hasRole('ADMIN')")
-    public ResponseEntity<Void> deleteUser(@PathVariable Long id) {
-        userService.deleteUser(id);
+   // @CheckUserAccess
+  //  @PreAuthorize("hasAnyRole('USER', 'MODERATOR', 'ADMIN')")
+    public ResponseEntity<Void> delete(@PathVariable Long id){
+        userService.delete(id);
         return ResponseEntity.noContent().build();
-    }
-
-    @GetMapping
-    @PreAuthorize("hasRole('ADMIN')")
-    public ResponseEntity<List<UserResponseDto>> getAllUsers() {
-        return ResponseEntity.ok(userService.getAllUsers());
     }
 }
