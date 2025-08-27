@@ -16,8 +16,8 @@ public class UserRoleEntity {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Enumerated(EnumType.STRING) // Сохраняем enum как строку в БД
-    private RoleType role;       // е String!
+    @Enumerated(EnumType.STRING)
+    private RoleType role;
 
     @ManyToOne
     @JoinColumn(name = "user_id")

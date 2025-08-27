@@ -1,9 +1,7 @@
 package com.hotel_v2.service;
 
 import com.hotel_v2.entity.UserEntity;
-import com.hotel_v2.entity.UserRoleEntity;
 import com.hotel_v2.repo.UserJPA;
-import com.hotel_v2.repo.UserRolesJPA;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.userdetails.UserDetails;
@@ -15,9 +13,8 @@ import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
-public class UserDetailsServiceImpl implements UserDetailsService{
+public class CustomUserDetailsService implements UserDetailsService {
     private final UserJPA userJpa;
-    private final UserRolesJPA userRolesJPA;
 
     @Override
     public UserDetails loadUserByUsername(String username) {
@@ -26,10 +23,9 @@ public class UserDetailsServiceImpl implements UserDetailsService{
             throw new UsernameNotFoundException("User not found: " + username);
         }
 
-        List<UserRoleEntity> roles = userRolesJPA.findByUser(userEntity);
-
-        List<SimpleGrantedAuthority> authorities = roles.stream()
-                .map(role -> new SimpleGrantedAuthority(role.getRole().name()))
+        // Получаем роли из связанной сущности UserRoleEntity
+        List<SimpleGrantedAuthority> authorities = userEntity.getRoles().stream()
+                .map(userRole -> new SimpleGrantedAuthority(userRole.getRole().name())) // Обращаемся к полю role
                 .collect(Collectors.toList());
 
         return new org.springframework.security.core.userdetails.User(

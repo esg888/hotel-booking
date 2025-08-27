@@ -26,17 +26,10 @@ public class UserEntity  {
     @Column(unique = true, nullable = false)
     private String email;
 
-    @Enumerated(EnumType.STRING)
-    @Column(nullable = false)
-    private RoleType role;
-
     @OneToMany(mappedBy = "user", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<Booking> bookings = new ArrayList<>();
 
-    @Transient // Поле не сохраняется в БД
-    private List<String> roles;
+    @OneToMany(mappedBy = "user", cascade = CascadeType.ALL, fetch = FetchType.EAGER)
+    private List<UserRoleEntity> roles = new ArrayList<>();
 
-    public String getName() {
-        return this.name;
-    }
 }

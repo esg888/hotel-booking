@@ -14,8 +14,7 @@ import java.util.List;
 public class UserResponse {
     private Long id;
     private String name;
-    private String password;
     private String email;
-     private List<RoleType> roles = new ArrayList<>();
-    private List<Booking>  bookings = new ArrayList<>();
+    private List<RoleType> roles = new ArrayList<>();
+    private List<Booking> bookings = new ArrayList<>();
 }
